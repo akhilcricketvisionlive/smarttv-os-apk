@@ -5,10 +5,10 @@ package.domain = org.anproaudio
 source.dir = .
 source.include_exts = py,png,jpg,html,css,js,json
 version = 1.0
-requirements = python3,flask,requests,yt-dlp,certifi,urllib3,charset-normalizer,idna
+requirements = python3,flask,werkzeug,jinja2,markupsafe,itsdangerous,click,blinker,requests,urllib3,certifi,charset-normalizer,idna,yt-dlp
 orientation = portrait
 fullscreen = 0
-android.permissions = INTERNET,ACCESS_NETWORK_STATE,ACCESS_WIFI_STATE,CHANGE_WIFI_MULTICAST_STATE,WAKE_LOCK,FOREGROUND_SERVICE,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE
+android.permissions = INTERNET,ACCESS_NETWORK_STATE,ACCESS_WIFI_STATE,CHANGE_WIFI_MULTICAST_STATE,WAKE_LOCK,FOREGROUND_SERVICE
 android.api = 33
 android.minapi = 24
 android.ndk = 25b
@@ -17,8 +17,7 @@ android.archs = arm64-v8a
 android.allow_backup = True
 p4a.bootstrap = webview
 p4a.port = 5000
-p4a.branch = master
 
 [buildozer]
-log_level = 1
+log_level = 2
 warn_on_root = 1

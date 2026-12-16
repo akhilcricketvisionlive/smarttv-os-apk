@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - name: Set up Python
@@ -16,11 +16,11 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake
+          sudo apt-get install -y build-essential git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev automake aidl
       - name: Install Buildozer & Cython
         run: |
-          pip install --upgrade pip
-          pip install buildozer cython==0.29.36 virtualenv
+          pip install --upgrade pip setuptools wheel
+          pip install "cython<3.0.0" buildozer virtualenv
       - name: Build APK with Buildozer
         run: |
           yes | buildozer -v android debug

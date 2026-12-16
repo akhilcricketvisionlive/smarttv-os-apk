@@ -41,14 +41,16 @@ jobs:
       - name: Install Buildozer & Cython
         run: |
           pip install --upgrade pip setuptools wheel
-          pip install cython buildozer virtualenv
+          pip install "cython<3.0.0" buildozer virtualenv
 
       - name: Build APK with Buildozer
         run: |
-          yes | buildozer android debug | tail -n 80
+          set -o pipefail
+          yes | buildozer -v android debug | tee build.log | tail -n 100
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: SmartTV-OS-APK
           path: bin/*.apk
+          if-no-files-found: error

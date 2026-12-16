@@ -41,7 +41,7 @@ jobs:
       - name: Download yt_dlp into app
         run: |
           curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o yt_dlp.zip
-          unzip -q -o yt_dlp.zip "yt_dlp/*" -d .
+          unzip -q -o yt_dlp.zip "yt_dlp/*" -d . || true
           rm yt_dlp.zip
 
       - name: Install Buildozer & Cython

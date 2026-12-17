@@ -22,13 +22,12 @@ def patch_subprocess(native_lib_dir):
     orig_popen = subprocess.Popen
     orig_run = subprocess.run
 
-    def patched_popen(cmd, *args, **kwargs):
-        if isinstance(cmd, list) and len(cmd) > 0:
-            if cmd[0] in ("pulseaudio", "termux-wake-lock"):
-                return None
-            if cmd[0] == "ffmpeg" and os.path.exists(ffmpeg_path):
-                cmd = [ffmpeg_path] + cmd[1:]
-        return orig_popen(cmd, *args, **kwargs)
+    class PatchedPopen(orig_popen):
+        def __init__(self, cmd, *args, **kwargs):
+            if isinstance(cmd, list) and len(cmd) > 0:
+                if cmd[0] == "ffmpeg" and os.path.exists(ffmpeg_path):
+                    cmd = [ffmpeg_path] + cmd[1:]
+            super().__init__(cmd, *args, **kwargs)
 
     def patched_run(cmd, *args, **kwargs):
         if isinstance(cmd, list) and len(cmd) > 0:
@@ -38,7 +37,7 @@ def patch_subprocess(native_lib_dir):
                 cmd = [ffmpeg_path] + cmd[1:]
         return orig_run(cmd, *args, **kwargs)
 
-    subprocess.Popen = patched_popen
+    subprocess.Popen = PatchedPopen
     subprocess.run = patched_run
 
 def start_server(native_lib_dir=""):

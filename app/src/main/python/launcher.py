@@ -1,3 +1,4 @@
+import html
 import os
 import threading
 import traceback
@@ -84,7 +85,7 @@ def register_debug_route(app):
             "=== RECENT LOGS ===",
             *debug_log
         ]
-        return "<pre style='font-size:12px;padding:12px;white-space:pre-wrap;word-break:break-all;'>" + "\n".join(lines) + "</pre>"
+        return "<pre style='font-size:12px;padding:12px;white-space:pre-wrap;word-break:break-all;'>" + html.escape("\n".join(lines)) + "</pre>"
 
 def start_server(native_lib_dir=""):
     global error_msg, server_started, saved_native_lib_dir

@@ -50,3 +50,39 @@ jobs:
         with:
           name: SmartTV-OS-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+  test-apk:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable KVM for Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Download Built APK
+        uses: actions/download-artifact@v4
+        with:
+          name: SmartTV-OS-APK
+
+      - name: Run APK in Android Emulator & Test /debug
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          force-avd-creation: false
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            echo "=== Installing APK ==="
+            adb install -r app-debug.apk
+            echo "=== Launching App ==="
+            adb shell monkey -p org.anproaudio.smarttvos -c android.intent.category.LAUNCHER 1
+            echo "=== Waiting 12 seconds for Flask server ==="
+            sleep 12
+            echo "=== Checking /debug endpoint ==="
+            adb forward tcp:5000 tcp:5000
+            curl -s http://127.0.0.1:5000/debug || echo "DEBUG ENDPOINT FAILED"
+            echo ""
+            echo "=== Recent App Logs (Logcat) ==="
+            adb logcat -d -t 80 | grep -iE "python|ffmpeg|smarttv|fatal|error" || true

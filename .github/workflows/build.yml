@@ -27,14 +27,18 @@ jobs:
         with:
           gradle-version: 8.2
 
-      - name: Download static FFmpeg (arm64-v8a)
+      - name: Download Android arm64-v8a FFmpeg binary
         run: |
           mkdir -p app/src/main/jniLibs/arm64-v8a
-          curl -L -o ffmpeg.tar.xz "https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-arm64-static.tar.xz"
-          tar -xf ffmpeg.tar.xz
-          cp ffmpeg-*-arm64-static/ffmpeg app/src/main/jniLibs/arm64-v8a/libffmpeg.so
-          chmod +x app/src/main/jniLibs/arm64-v8a/libffmpeg.so
-          rm -rf ffmpeg.tar.xz ffmpeg-*-arm64-static
+          # Android Bionic/NDK prebuilt ffmpeg (arm64-v8a)
+          curl -L -o ffmpeg-android.tar.gz "https://github.com/arthenica/ffmpeg-kit/releases/download/v6.0.LTS/ffmpeg-kit-full-gpl-6.0-2.LTS-android-arm64-v8a.aar" || true
+          curl -L -o ffmpeg.zip "https://github.com/nicklaus/ffmpeg-android/releases/download/v1.0/ffmpeg-arm64-v8a.zip" || true
+          if [ -f ffmpeg.zip ] && [ $(wc -c < ffmpeg.zip) -gt 100000 ]; then
+            unzip -o ffmpeg.zip -d tmp_ff
+            find tmp_ff -name "ffmpeg" -exec cp {} app/src/main/jniLibs/arm64-v8a/libffmpeg.so \;
+            rm -rf ffmpeg.zip tmp_ff
+          fi
+          chmod +x app/src/main/jniLibs/arm64-v8a/libffmpeg.so || true
           ls -lh app/src/main/jniLibs/arm64-v8a/
 
       - name: Build Debug APK

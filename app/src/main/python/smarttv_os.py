@@ -321,6 +321,13 @@ def render_smarttv_ui_frame():
 # SYNCHRONIZED SINGLE-PROCESS MEDIA DECODER
 # ==========================================
 def stop_playback():
+    # Direct MP4 Bypass (Tubio mode) for single muxed H.264 streams
+    if not a_url and ("mp4" in v_url or "googlevideo" in v_url):
+        if send_dlna_live_display(v_url):
+            with state_lock:
+                state["status_banner"] = f"Direct: {title[:20]}"
+            return
+
     global media_decoder_proc, media_audio_pipe, aux_audio_proc
     if media_decoder_proc and media_decoder_proc.poll() is None:
         try:

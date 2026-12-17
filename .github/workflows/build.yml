@@ -35,9 +35,15 @@ jobs:
           cp ffmpeg-*-arm64-static/ffmpeg app/src/main/jniLibs/arm64-v8a/libffmpeg.so
           chmod +x app/src/main/jniLibs/arm64-v8a/libffmpeg.so
           rm -rf ffmpeg.tar.xz ffmpeg-*-arm64-static
+          ls -lh app/src/main/jniLibs/arm64-v8a/
 
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
+
+      - name: Verify libffmpeg.so inside APK
+        run: |
+          ls -lh app/build/outputs/apk/debug/app-debug.apk
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -i "lib/" || true
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4

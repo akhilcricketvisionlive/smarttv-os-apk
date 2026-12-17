@@ -1,0 +1,15 @@
+pgrep -f "smarttv_os.py" >/dev/null || (termux-wake-lock && nohup python ~/smarttv_os.py PRIMARY >/dev/null 2>&1 &)
+alias tvstart="~/tv_start.sh"
+alias tvstop="~/tv_stop.sh"
+
+# Smart TV OS shortcuts
+alias tv='pkill -f smarttv_os.py; cd ~/smarttv_apk/app/src/main/python && nohup python3 smarttv_os.py >/dev/null 2>&1 & echo "Smart TV OS started silently!"'
+alias tvstatus='pgrep -af smarttv_os.py || echo "Smart TV OS is NOT running"'
+alias tvstop='pkill -f smarttv_os.py && echo "Smart TV OS stopped"'
+
+# Auto-start Smart TV OS & open remote page
+if ! pgrep -f smarttv_os.py >/dev/null; then
+  (cd ~/smarttv_apk/app/src/main/python && nohup python3 smarttv_os.py >/dev/null 2>&1 &)
+  sleep 2
+  termux-open-url "http://127.0.0.1:5000" 2>/dev/null || true
+fi

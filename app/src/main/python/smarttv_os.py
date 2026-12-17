@@ -1,3 +1,4 @@
+import html
 import logging
 logging.getLogger("werkzeug").setLevel(logging.ERROR)
 import os
@@ -605,7 +606,7 @@ def send_dlna_live_display(stream_url):
         f"&lt;res protocolInfo=&quot;http-get:*:{"video/mp4" if ("mp4" in stream_url or "googlevideo" in stream_url) else "video/mp2t"}:DLNA.ORG_OP=01;DLNA.ORG_CI=0&quot;&gt;{stream_url}&lt;/res&gt;"
         f"&lt;/item&gt;&lt;/DIDL-Lite&gt;"
     )
-    set_uri = f'<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:SetAVTransportURI xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0</InstanceID><CurrentURI>{stream_url}</CurrentURI><CurrentURIMetaData>{didl}</CurrentURIMetaData></u:SetAVTransportURI></s:Body></s:Envelope>'
+    set_uri = f'<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:SetAVTransportURI xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0</InstanceID><CurrentURI>{html.escape(stream_url)}</CurrentURI><CurrentURIMetaData>{didl}</CurrentURIMetaData></u:SetAVTransportURI></s:Body></s:Envelope>'
     play_cmd = '<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:Play xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0</InstanceID><Speed>1</Speed></u:Play></s:Body></s:Envelope>'
     try:
         r1 = requests.post(ctrl, data=set_uri.encode("utf-8"), headers={"Content-Type": "text/xml; charset=utf-8", "SOAPACTION": '"urn:schemas-upnp-org:service:AVTransport:1#SetAVTransportURI"'}, timeout=5)

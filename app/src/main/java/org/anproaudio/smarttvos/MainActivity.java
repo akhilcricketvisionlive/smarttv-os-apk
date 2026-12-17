@@ -1,5 +1,7 @@
 package org.anproaudio.smarttvos;
 
+import android.content.Context;
+import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,10 +16,20 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private Handler handler = new Handler(Looper.getMainLooper());
     private int attempts = 0;
+    private WifiManager.MulticastLock multicastLock;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        try {
+            WifiManager wifi = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wifi != null) {
+                multicastLock = wifi.createMulticastLock("smarttv_multicast_lock");
+                multicastLock.setReferenceCounted(true);
+                multicastLock.acquire();
+            }
+        } catch (Exception ignored) {}
 
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
@@ -52,12 +64,20 @@ public class MainActivity extends AppCompatActivity {
                     attempts++;
                     checkServer();
                 } else {
-                    webView.loadData("<h3 style='color:red;padding:16px;'>Server timeout on port 5000. Check smarttv_os.py Flask setup.</h3>", "text/html", "UTF-8");
+                    webView.loadData("<h3 style='color:red;padding:16px;'>Server timeout on port 5000.</h3>", "text/html", "UTF-8");
                 }
             } catch (Exception e) {
                 webView.loadData("<pre style='color:red;padding:16px;'>" + e.toString() + "</pre>", "text/html", "UTF-8");
             }
         }, 1000);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (multicastLock != null && multicastLock.isHeld()) {
+            multicastLock.release();
+        }
     }
 
     @Override

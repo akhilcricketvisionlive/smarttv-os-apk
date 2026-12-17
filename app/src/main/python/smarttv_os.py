@@ -356,7 +356,7 @@ def resolve_playable_streams(url, source):
         return None, None
     try:
         ydl_opts = {
-            'format': 'best[height<=480][acodec!=none][vcodec!=none]/best[height<=480]/best',
+            'format': 'best[ext=mp4][vcodec^=avc1][height<=360]/best[ext=mp4][vcodec^=avc1][height<=480]/best[height<=360][acodec!=none][vcodec!=none]/best[height<=480]',
             'quiet': True,
             'no_warnings': True,
             'noplaylist': True
@@ -595,7 +595,7 @@ def send_dlna_live_display(stream_url):
         f"&lt;item id=&quot;0&quot; parentID=&quot;-1&quot; restricted=&quot;1&quot;&gt;"
         f"&lt;dc:title&gt;Smart TV Live Display&lt;/dc:title&gt;"
         f"&lt;upnp:class&gt;object.item.videoItem&lt;/upnp:class&gt;"
-        f"&lt;res protocolInfo=&quot;http-get:*:video/mp2t:DLNA.ORG_OP=00;DLNA.ORG_CI=0&quot;&gt;{stream_url}&lt;/res&gt;"
+        f"&lt;res protocolInfo=&quot;http-get:*:{"video/mp4" if ("mp4" in stream_url or "googlevideo" in stream_url) else "video/mp2t"}:DLNA.ORG_OP=01;DLNA.ORG_CI=0&quot;&gt;{stream_url}&lt;/res&gt;"
         f"&lt;/item&gt;&lt;/DIDL-Lite&gt;"
     )
     set_uri = f'<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:SetAVTransportURI xmlns:u="urn:schemas-upnp-org:service:AVTransport:1"><InstanceID>0</InstanceID><CurrentURI>{stream_url}</CurrentURI><CurrentURIMetaData>{didl}</CurrentURIMetaData></u:SetAVTransportURI></s:Body></s:Envelope>'

@@ -44,7 +44,8 @@ public class MainActivity extends AppCompatActivity {
             if (!Python.isStarted()) {
                 Python.start(new AndroidPlatform(this));
             }
-            Python.getInstance().getModule("launcher").callAttr("start_in_background");
+            String nativeLibDir = getApplicationInfo().nativeLibraryDir;
+            Python.getInstance().getModule("launcher").callAttr("start_in_background", nativeLibDir);
             checkServer();
         } catch (Exception e) {
             webView.loadData("<pre style='color:red;padding:16px;'>" + e.toString() + "</pre>", "text/html", "UTF-8");

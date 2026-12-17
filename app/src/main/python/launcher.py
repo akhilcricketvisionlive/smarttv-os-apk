@@ -1,25 +1,60 @@
+import os
 import threading
 import traceback
 import socket
-import time
+import subprocess
 
 error_msg = None
 server_started = False
 
-def start_server():
+def get_local_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+        s.close()
+        return ip
+    except Exception:
+        return "127.0.0.1"
+
+def patch_subprocess(native_lib_dir):
+    ffmpeg_path = os.path.join(native_lib_dir, "libffmpeg.so") if native_lib_dir else "ffmpeg"
+    orig_popen = subprocess.Popen
+    orig_run = subprocess.run
+
+    def patched_popen(cmd, *args, **kwargs):
+        if isinstance(cmd, list) and len(cmd) > 0:
+            if cmd[0] == "ffmpeg" and os.path.exists(ffmpeg_path):
+                cmd = [ffmpeg_path] + cmd[1:]
+        return orig_popen(cmd, *args, **kwargs)
+
+    def patched_run(cmd, *args, **kwargs):
+        if isinstance(cmd, list) and len(cmd) > 0:
+            if cmd[0] == "pulseaudio":
+                return None
+            if cmd[0] == "ffmpeg" and os.path.exists(ffmpeg_path):
+                cmd = [ffmpeg_path] + cmd[1:]
+        return orig_run(cmd, *args, **kwargs)
+
+    subprocess.Popen = patched_popen
+    subprocess.run = patched_run
+
+def start_server(native_lib_dir=""):
     global error_msg, server_started
     try:
+        patch_subprocess(native_lib_dir)
+        os.environ["SMARTTV_LOCAL_IP"] = get_local_ip()
         import smarttv_os
         server_started = True
         if hasattr(smarttv_os, "app"):
-            smarttv_os.app.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)
+            smarttv_os.app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)
         else:
             error_msg = "Error: 'app' object not found in smarttv_os.py"
     except Exception:
         error_msg = traceback.format_exc()
 
-def start_in_background():
-    t = threading.Thread(target=start_server, daemon=True)
+def start_in_background(native_lib_dir=""):
+    t = threading.Thread(target=start_server, args=(native_lib_dir,), daemon=True)
     t.start()
 
 def get_status():

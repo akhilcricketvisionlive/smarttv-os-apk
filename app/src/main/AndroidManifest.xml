@@ -8,6 +8,7 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
 
     <application
+        android:extractNativeLibs="true"
         android:allowBackup="true"
         android:label="Smart TV OS"
         android:usesCleartextTraffic="true"

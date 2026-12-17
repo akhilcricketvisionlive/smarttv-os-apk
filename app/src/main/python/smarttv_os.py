@@ -1,3 +1,5 @@
+import logging
+logging.getLogger("werkzeug").setLevel(logging.ERROR)
 import os
 import sys
 import io

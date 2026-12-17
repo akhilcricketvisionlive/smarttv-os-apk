@@ -17,11 +17,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (!Python.isStarted()) {
-            Python.start(new AndroidPlatform(this));
-        }
-        Python.getInstance().getModule("launcher").callAttr("start_in_background");
-
         webView = new WebView(this);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -29,9 +24,27 @@ public class MainActivity extends AppCompatActivity {
         webView.setWebViewClient(new WebViewClient());
         setContentView(webView);
 
-        new Handler(Looper.getMainLooper()).postDelayed(() ->
-            webView.loadUrl("http://127.0.0.1:5000"), 2000
-        );
+        try {
+            if (!Python.isStarted()) {
+                Python.start(new AndroidPlatform(this));
+            }
+            Python.getInstance().getModule("launcher").callAttr("start_in_background");
+
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                try {
+                    String err = Python.getInstance().getModule("launcher").callAttr("get_error").toString();
+                    if (!err.isEmpty()) {
+                        webView.loadData("<pre style='color:red;padding:16px;'>" + err.replace("<", "&lt;") + "</pre>", "text/html", "UTF-8");
+                    } else {
+                        webView.loadUrl("http://127.0.0.1:5000");
+                    }
+                } catch (Exception e) {
+                    webView.loadData("<pre style='color:red;padding:16px;'>" + e.toString() + "</pre>", "text/html", "UTF-8");
+                }
+            }, 2500);
+        } catch (Exception e) {
+            webView.loadData("<pre style='color:red;padding:16px;'>" + e.toString() + "</pre>", "text/html", "UTF-8");
+        }
     }
 
     @Override

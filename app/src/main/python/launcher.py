@@ -24,13 +24,15 @@ def patch_subprocess(native_lib_dir):
 
     def patched_popen(cmd, *args, **kwargs):
         if isinstance(cmd, list) and len(cmd) > 0:
+            if cmd[0] in ("pulseaudio", "termux-wake-lock"):
+                return None
             if cmd[0] == "ffmpeg" and os.path.exists(ffmpeg_path):
                 cmd = [ffmpeg_path] + cmd[1:]
         return orig_popen(cmd, *args, **kwargs)
 
     def patched_run(cmd, *args, **kwargs):
         if isinstance(cmd, list) and len(cmd) > 0:
-            if cmd[0] == "pulseaudio":
+            if cmd[0] in ("pulseaudio", "termux-wake-lock"):
                 return None
             if cmd[0] == "ffmpeg" and os.path.exists(ffmpeg_path):
                 cmd = [ffmpeg_path] + cmd[1:]
@@ -43,8 +45,14 @@ def start_server(native_lib_dir=""):
     global error_msg, server_started
     try:
         patch_subprocess(native_lib_dir)
-        os.environ["SMARTTV_LOCAL_IP"] = get_local_ip()
+        local_ip = get_local_ip()
+        os.environ["SMARTTV_LOCAL_IP"] = local_ip
         import smarttv_os
+        if hasattr(smarttv_os, "REMOTE_HTML") and local_ip != "127.0.0.1":
+            smarttv_os.REMOTE_HTML = smarttv_os.REMOTE_HTML.replace(
+                "window.location.origin + '/aux_stream.ts'",
+                f"'http://{local_ip}:5000/aux_stream.ts'"
+            )
         server_started = True
         if hasattr(smarttv_os, "app"):
             smarttv_os.app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)
